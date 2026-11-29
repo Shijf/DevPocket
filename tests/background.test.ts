@@ -14,6 +14,7 @@ Object.defineProperty(globalThis, 'chrome', { configurable: true, value: {
     get: async (key: string) => { assert.equal(secured, true); readCount++; return { [key]: state }; }, set: async (value: Record<string, typeof state>) => { writeCount++; state = Object.values(value)[0]; } }, onChanged: { addListener() {} } },
   declarativeNetRequest: { getDynamicRules: async () => [], updateDynamicRules: async () => {}, isRegexSupported: async () => ({ isSupported: true }) },
   action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
+  i18n: { getMessage: (key: string, count: string) => { assert.equal(key, 'activeRules'); return `DevPocket · ${count} network rules enabled`; } },
   tabs: { query: async () => [] },
 } });
 await import('../src/background');

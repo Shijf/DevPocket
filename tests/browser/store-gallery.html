@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-store-gallery-ready="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <!-- Only the existing local Vite server (including HMR) and local QR data URLs. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws://127.0.0.1:5173; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <link rel="icon" href="data:," />
+    <title>DevPocket · Store gallery</title>
+  </head>
+  <body class="store-gallery-page">
+    <div id="root"></div>
+    <pre id="store-gallery-error" role="alert" hidden></pre>
+    <script type="module" src="./store-gallery.tsx"></script>
+  </body>
+</html>

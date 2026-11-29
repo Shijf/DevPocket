@@ -13,13 +13,13 @@ let snapshot = contents(cli('reload', '--tab-id', tab, '--timeout-ms', '15000'))
 function ref(role, label) { const line = snapshot.split('\n').find(line => line.includes(`${role} "${label}"`) && line.includes('[ref=')); assert.ok(line, `Missing ${role} ${label}\n${snapshot}`); return line.match(/\[ref=(\w+)\]/)[1]; }
 function action(command, role, label, ...args) { snapshot = contents(cli(command, '--tab-id', tab, '--ref', ref(role, label), ...args, '--timeout-ms', '15000')); }
 function check(text) { if (!snapshot.includes(text)) { cli('wait_for', '--tab-id', tab, '--text', text, '--timeout-ms', '15000'); snapshot = contents(cli('snapshot', '--tab-id', tab)); } assert.ok(snapshot.includes(text), `Missing ${text}\n${snapshot}`); }
-function tool(name) { action('click', 'button', '更多工具'); action('click', 'button', name); }
+function tool(name) { action('click', 'button', name); }
 function fill(label, value) { action('type', 'textbox', label, '--text', value, '--fill'); }
 function layout() { const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js')); assert.match(raw, /"shellWidth":\s*520/); assert.match(raw, /"overflow":\[\]/); const data = JSON.parse(raw.match(/value: (\{.*\})/)[1]); assert.ok(data.popupHeight <= 580); }
 function clickSummary(label) { const line = snapshot.split('\n').find(line => line.includes(`"${label}"`) && line.includes('[ref=') && !line.includes('textbox')); assert.ok(line, snapshot); snapshot = contents(cli('click', '--tab-id', tab, '--ref', line.match(/\[ref=(\w+)\]/)[1], '--timeout-ms', '15000')); }
 const pagesOnly = process.argv.includes('--pages-only');
 if (!pagesOnly) {
-action('click', 'button', '更多工具'); fill('搜索工具', '正则'); check('button "正则测试"'); assert.ok(!snapshot.includes('button "时间戳"')); action('click', 'button', '正则测试');
+tool('正则测试'); assert.ok(!snapshot.includes('button "更多工具"'));
 fill('正则表达式', '(\\w+)@(\\w+)'); fill('匹配文本', 'alice@mail bob@test'); fill('正则替换内容', '$1 ($2)'); check('2 个匹配'); clickSummary('替换结果'); check('alice (mail) bob (test)'); layout();
 fill('正则表达式', '['); check('Invalid regular expression'); fill('正则表达式', '(a+)+$'); fill('匹配文本', 'a'.repeat(2000) + '!'); check('正则执行超时'); fill('正则表达式', 'alice'); fill('匹配文本', 'alice'); check('1 个匹配');
 action('click', 'button', '清空正则测试'); action('click', 'button', '取消'); check('alice'); console.log('Regex: captures/replacement/errors/timeout/cancel clear passed');

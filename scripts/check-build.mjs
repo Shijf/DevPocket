@@ -2,7 +2,13 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
+assert.equal(manifest.version, JSON.parse(readFileSync('package.json', 'utf8')).version, 'Package and extension versions must match');
 assert.equal(manifest.manifest_version, 3);
+assert.equal(manifest.default_locale, 'en');
+for (const locale of ['en', 'zh_CN']) {
+  const messages = JSON.parse(readFileSync(`dist/_locales/${locale}/messages.json`, 'utf8'));
+  for (const field of ['name', 'description']) assert.ok(messages[manifest[field].match(/^__MSG_(.+)__$/)?.[1]]?.message);
+}
 assert.equal(manifest.background.type, 'module');
 const files = [manifest.action.default_popup, manifest.options_page, manifest.background.service_worker, ...Object.values(manifest.icons)];
 for (const script of manifest.content_scripts ?? []) files.push(...script.js);

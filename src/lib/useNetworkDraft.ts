@@ -1,3 +1,5 @@
+import { DEFAULT_ENVIRONMENT } from './environments';
+import { assertEnvironmentSaved, registerEnvironmentEditor } from './environmentBarrier';
 import { useEffect, useRef, useState } from 'react';
 import { useToolDraft } from './useToolDraft';
 import { readState, saveModule, subscribeState } from './storage';
@@ -6,22 +8,30 @@ import { createAutosaver } from './autosave';
 import { registerPendingWrites } from './pendingWrites';
 
 type Snapshot = { rows: (BlockRule | MockRule)[]; enabled: boolean };
-export function useNetworkDraft(kind: 'blocks' | 'mocks') {
-  const draft = useToolDraft(`${kind}-config`);
+export function useNetworkDraft(kind: 'blocks' | 'mocks', environment = DEFAULT_ENVIRONMENT) {
+  const draft = useToolDraft(`${kind}-config${kind === 'mocks' && environment !== DEFAULT_ENVIRONMENT ? `-${environment}` : ''}`);
   const [snapshot, setSnapshot] = useState<Snapshot>({ rows: [], enabled: true });
   const [loaded, setLoaded] = useState(false), [error, setError] = useState(''), [status, setStatus] = useState('');
+  const ready = useRef(false);
   const latest = useRef(snapshot), dirty = useRef(false), generation = useRef(0), alive = useRef(true);
   const enabledKey = kind === 'blocks' ? 'blockEnabled' : 'mockEnabled';
   const save = useRef(createAutosaver<{ value: Snapshot; revision: number }>(async ({ value, revision }) => {
     try {
       try { stateFromNetwork(await readState(), kind, value.rows, value.enabled); }
-      catch (e) { await saveModule(state => ({ ...state, [enabledKey]: value.enabled, [kind]: (state[kind] ?? []).map(row => ({ ...row, enabled: value.rows.find(draft => draft.id === row.id)?.enabled ?? row.enabled })) })); throw e; }
-      await saveModule(state => stateFromNetwork(state, kind, value.rows, value.enabled));
+      catch (e) { await saveModule(state => ({ ...state, [enabledKey]: value.enabled, [kind]: (state[kind] ?? []).map(row => ({ ...row, enabled: value.rows.find(draft => draft.id === row.id)?.enabled ?? row.enabled })) }), kind === 'mocks' ? environment : undefined); throw e; }
+      await saveModule(state => stateFromNetwork(state, kind, value.rows, value.enabled), kind === 'mocks' ? environment : undefined);
       if (alive.current && revision === generation.current) { draft.update(''); dirty.current = false; setError(''); setStatus('已自动保存'); }
     } catch (e) { if (alive.current && revision === generation.current) { setError((e as Error).message); setStatus('未应用，草稿已保留'); } }
   }));
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => registerPendingWrites(() => save.current.flush()), []);
+  useEffect(() => {
+    if (kind !== 'mocks') return;
+    return registerEnvironmentEditor(async () => {
+      await save.current.flush(); await draft.flush();
+      assertEnvironmentSaved(ready.current, dirty.current);
+    });
+  }, []);
   useEffect(() => {
     if (!draft.loaded) return;
     let cancelled = false;
@@ -36,7 +46,7 @@ export function useNetworkDraft(kind: 'blocks' | 'mocks') {
           && candidate.rows.every(row => row && typeof row.id === 'string' && row.id && typeof row.source === 'string' && typeof row.enabled === 'boolean' && Array.isArray(row.methods) && row.methods.every(method => typeof method === 'string')
             && (kind === 'blocks' ? Array.isArray((row as BlockRule).resourceTypes) && (row as BlockRule).resourceTypes.every(type => typeof type === 'string') : typeof (row as MockRule).body === 'string' && typeof (row as MockRule).contentType === 'string' && Number.isFinite((row as MockRule).status) && Number.isFinite((row as MockRule).delay)))) { value = candidate; restoredDraft = true; }
       } catch { /* Keep committed state if an old draft is malformed. */ } }
-      latest.current = value; setSnapshot(value); setLoaded(true);
+      latest.current = value; setSnapshot(value); setLoaded(true); ready.current = true;
       if (restoredDraft) { dirty.current = true; setStatus('自动保存中…'); void save.current.enqueue({ value, revision: ++generation.current }); }
     }).catch(e => { if (!cancelled) setError((e as Error).message); });
     return () => { cancelled = true; };

@@ -15,14 +15,13 @@ let snapshot = contents(cli('reload', '--tab-id', tab, '--timeout-ms', '15000'))
 function ref(role, label) { const line = snapshot.split('\n').find(line => line.includes(`${role} "${label}"`) && line.includes('[ref=')); assert.ok(line, `Missing ${role} ${label}\n${snapshot}`); return line.match(/\[ref=(\w+)\]/)[1]; }
 function action(command, role, label, ...args) { snapshot = contents(cli(command, '--tab-id', tab, '--ref', ref(role, label), ...args, '--timeout-ms', '15000')); }
 function check(text) { if (!snapshot.includes(text)) { cli('wait_for', '--tab-id', tab, '--text', text, '--timeout-ms', '15000'); snapshot = contents(cli('snapshot', '--tab-id', tab)); } assert.ok(snapshot.includes(text), `Missing ${text}`); }
-function tool(name) { action('click', 'button', '更多工具'); action('click', 'button', name); }
+function tool(name) { action('click', 'button', name); }
 function fill(label, value) { action('type', 'textbox', label, '--text', value, '--fill'); }
 function layout() {
   const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));
   assert.match(raw, /"shellWidth":\s*520/); assert.match(raw, /"overflow":\[\]/);
   const data = JSON.parse(raw.match(/value: (\{.*\})/)[1]); assert.ok(data.popupHeight <= 580); console.log(raw.trim());
 }
-if (!snapshot.includes('button "接口 Mock"')) action('click', 'button', '更多工具');
 action('click', 'button', '接口 Mock');
 const index = (snapshot.match(/textbox "接口 Mock \d+ URL"/g) || []).length + 1;
 action('click', 'button', '添加接口 Mock'); check('dialog "接口 Mock详细设置"');
@@ -35,7 +34,6 @@ action('click', 'switch', '启用此规则');
 assert.match(snapshot, /textbox "Mock 生效页面"[^\n]*\[disabled\]/);
 action('click', 'switch', '启用此规则'); check('已自动保存'); action('click', 'button', '关闭');
 snapshot = contents(cli('reload', '--tab-id', tab, '--timeout-ms', '15000'));
-if (!snapshot.includes('button "接口 Mock"')) action('click', 'button', '更多工具');
 action('click', 'button', '接口 Mock'); action('click', 'button', `接口 Mock ${index} 详细设置`);
 check('https://app.mock-isolation.example:8443'); check('scoped'); action('click', 'button', '关闭');
 action('click', 'button', `删除接口 Mock ${index}`); action('click', 'button', '确认删除'); check('已自动保存');

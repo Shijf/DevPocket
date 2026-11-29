@@ -35,5 +35,5 @@ export function useToolDraft(key: string) {
       }
     }).catch(() => setDraftError('草稿保存失败，请复制内容后重试。'));
   }
-  return { text, update, loaded, draftError };
+  return { text, update, loaded, draftError, flush: writer.flush };
 }

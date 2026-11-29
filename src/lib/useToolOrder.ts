@@ -7,7 +7,7 @@ import { createOrderWriter, moveTool, normalizeToolOrder } from './toolOrder';
 const key = 'devpocket-tools-more-tool-order';
 const previewKey = `preview-${key}`;
 const originalShortcuts: ToolId[] = ['headers', 'proxy', 'json', 'url'];
-const defaults: ToolId[] = [...originalShortcuts, ...tools.filter(item => !originalShortcuts.includes(item.id)).map(item => item.id)];
+const defaults: ToolId[] = tools.map(item => item.id);
 export function useToolOrder() {
   const [order, setOrder] = useState<ToolId[]>(defaults), [loaded, setLoaded] = useState(false), [error, setError] = useState('');
   const latest = useRef<ToolId[]>(defaults), revision = useRef(0);

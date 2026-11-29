@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Eraser } from 'lucide-react';
 import { ConfirmDelete } from './components/ConfirmDelete';
@@ -54,39 +55,39 @@ export function ProductivityTool({ kind }: { kind: ProductivityKind }) {
   let end = 0;
   const highlighted = regex?.matches.flatMap((match, index) => { const parts = [<span key={`gap-${index}`}>{secondary.text.slice(end, match.index)}</span>, <mark key={`match-${index}`}>{match.value || '▏'}</mark>]; end = match.index + match.value.length; return parts; });
   return <main className={`quick-shell utility-shell ${clearing ? 'confirm-open' : ''}`}>
-    <ToolToolbar summary={{ regex: '匹配、捕获组与替换', diff: '左右逐行比较', color: '颜色转换与对比度', hash: '本地文本／文件摘要' }[kind]}>
-      <button className="icon-button" aria-label={`复制${names[kind]}结果`} title="复制结果" disabled={!copyText} onClick={() => void navigator.clipboard.writeText(copyText).catch(() => setError('复制失败。'))}><Copy size={16} /></button>
-      <button className="icon-button" aria-label={`清空${names[kind]}`} title="清空" onClick={() => setClearing(true)} disabled={!ready}><Eraser size={16} /></button>
+    <ToolToolbar summary={{ regex: t("匹配、捕获组与替换"), diff: t("左右逐行比较"), color: t("颜色转换与对比度"), hash: t("本地文本／文件摘要") }[kind]}>
+      <button className="icon-button" aria-label={t("复制{0}结果", t(names[kind]))} title={t("复制结果")} disabled={!copyText} onClick={() => void navigator.clipboard.writeText(copyText).catch(() => setError('复制失败。'))}><Copy size={16} /></button>
+      <button className="icon-button" aria-label={t("清空{0}", t(names[kind]))} title={t("清空")} onClick={() => setClearing(true)} disabled={!ready}><Eraser size={16} /></button>
     </ToolToolbar>
     <div className="utility-body extra-utility-body productivity-body">
       {kind === 'regex' && <>
-        <div className="compact-controls"><label>表达式<input aria-label="正则表达式" className="mono" maxLength={2048} disabled={!ready} placeholder="例如 (\w+)@(\w+)" value={draft.text} onChange={e => draft.update(e.target.value)} /></label><label className="regex-flags">标志<input aria-label="正则标志" maxLength={10} disabled={!ready} value={regexFlags} onChange={e => flags.update(e.target.value || ' ')} /></label></div>
-        {textField('匹配文本', secondary.text, secondary.update)}
-        <label className="utility-label">替换为<input aria-label="正则替换内容" disabled={!ready} maxLength={2048} placeholder="$1、$& 等" value={replacement.text} onChange={e => replacement.update(e.target.value)} /></label>
-        <p className="field-hint" role="status">{busy ? '正在匹配…' : regex ? `${regex.matches.length} 个匹配${regex.clipped ? '（已截断，缩小范围后再替换）' : ''}` : '输入表达式后实时匹配；清空标志可仅匹配一次。'}</p>
-        {regex && <><pre className="regex-preview mono" aria-label="匹配高亮">{highlighted}{secondary.text.slice(end)}</pre>{regex.matches.some(match => match.groups.length) && <details><summary>捕获组</summary><pre className="tool-output mono">{regex.matches.map((match, i) => `${i + 1} @${match.index}：${JSON.stringify(match.groups)}${match.named ? ' ' + JSON.stringify(match.named) : ''}`).join('\n')}</pre></details>}{regex.replaced !== null && <details><summary>替换结果</summary><pre className="tool-output mono" aria-label="正则替换结果">{regex.replaced}</pre></details>}</>}
+        <div className="compact-controls"><label>{t("表达式")}<input aria-label={t("正则表达式")} className="mono" maxLength={2048} disabled={!ready} placeholder={t("例如 (\\w+)@(\\w+)")} value={draft.text} onChange={e => draft.update(e.target.value)} /></label><label className="regex-flags">{t("标志")}<input aria-label={t("正则标志")} maxLength={10} disabled={!ready} value={regexFlags} onChange={e => flags.update(e.target.value || ' ')} /></label></div>
+        {textField(t("匹配文本"), secondary.text, secondary.update)}
+        <label className="utility-label">{t("替换为")}<input aria-label={t("正则替换内容")} disabled={!ready} maxLength={2048} placeholder={t("$1、$& 等")} value={replacement.text} onChange={e => replacement.update(e.target.value)} /></label>
+        <p className="field-hint" role="status">{busy ? t("正在匹配…") : regex ? t("{0} 个匹配{1}", regex.matches.length, regex.clipped ? t('（已截断，缩小范围后再替换）') : '') : t("输入表达式后实时匹配；清空标志可仅匹配一次。")}</p>
+        {regex && <><pre className="regex-preview mono" aria-label={t("匹配高亮")}>{highlighted}{secondary.text.slice(end)}</pre>{regex.matches.some(match => match.groups.length) && <details><summary>{t("捕获组")}</summary><pre className="tool-output mono">{regex.matches.map((match, i) => `${i + 1} @${match.index}：${JSON.stringify(match.groups)}${match.named ? ' ' + JSON.stringify(match.named) : ''}`).join('\n')}</pre></details>}{regex.replaced !== null && <details><summary>{t("替换结果")}</summary><pre className="tool-output mono" aria-label={t("正则替换结果")}>{regex.replaced}</pre></details>}</>}
       </>}
       {kind === 'diff' && <>
-        <div className="tool-two-columns">{textField('左侧文本', draft.text, draft.update, 5)}{textField('右侧文本', secondary.text, secondary.update, 5)}</div>
-        <div className="compact-controls"><button className="button primary" disabled={!ready} onClick={() => { try { setRows(textDiff(draft.text, secondary.text)); setError(''); } catch (e) { setError((e as Error).message); } }}>比较文本</button><span className="field-hint">每侧最多 1000 行</span></div>
-        {rows && <><p className="field-hint" role="status">{rows.every(row => row.kind === 'same') ? '内容一致' : `新增 ${rows.filter(row => row.kind === 'added').length} · 删除 ${rows.filter(row => row.kind === 'removed').length} · 修改 ${rows.filter(row => row.kind === 'changed').length}`}</p><div className="text-diff-scroll" aria-label="文本对比结果"><div className="text-diff-header"><span>原文本</span><span>新文本</span></div>{rows.map((row, i) => <div key={i} className={`text-diff-row diff-${row.kind}`}><pre>{row.left === undefined ? '' : `${row.kind === 'same' ? ' ' : '−'} ${row.left}`}</pre><pre>{row.right === undefined ? '' : `${row.kind === 'same' ? ' ' : '+'} ${row.right}`}</pre></div>)}</div></>}
+        <div className="tool-two-columns">{textField(t("左侧文本"), draft.text, draft.update, 5)}{textField(t("右侧文本"), secondary.text, secondary.update, 5)}</div>
+        <div className="compact-controls"><button className="button primary" disabled={!ready} onClick={() => { try { setRows(textDiff(draft.text, secondary.text)); setError(''); } catch (e) { setError((e as Error).message); } }}>{t("比较文本")}</button><span className="field-hint">{t("每侧最多 1000 行")}</span></div>
+        {rows && <><p className="field-hint" role="status">{rows.every(row => row.kind === 'same') ? t("内容一致") : t("新增 {0} · 删除 {1} · 修改 {2}", rows.filter(row => row.kind === 'added').length, rows.filter(row => row.kind === 'removed').length, rows.filter(row => row.kind === 'changed').length)}</p><div className="text-diff-scroll" aria-label={t("文本对比结果")}><div className="text-diff-header"><span>{t("原文本")}</span><span>{t("新文本")}</span></div>{rows.map((row, i) => <div key={i} className={`text-diff-row diff-${row.kind}`}><pre>{row.left === undefined ? '' : `${row.kind === 'same' ? ' ' : '−'} ${row.left}`}</pre><pre>{row.right === undefined ? '' : `${row.kind === 'same' ? ' ' : '+'} ${row.right}`}</pre></div>)}</div></>}
       </>}
       {kind === 'color' && <>
-        <div className="tool-two-columns"><label className="utility-label">文字颜色<input aria-label="文字颜色" disabled={!ready} value={draft.text || '#ff6600'} onChange={e => draft.update(e.target.value || ' ')} /></label><label className="utility-label">背景颜色<input aria-label="背景颜色" disabled={!ready} value={secondary.text || '#ffffff'} onChange={e => secondary.update(e.target.value || ' ')} /></label></div>
-        {foreground && background && <><div className="color-preview" style={{ color: foreground.hex, background: background.hex }}>DevPocket · 让调试更顺手</div><div className="tool-two-columns">{[foreground, background].map((color, i) => <div className="color-values mono" key={i}>{[color.hex, color.rgb, color.hsl].map(value => <button key={value} title="点击复制" onClick={() => void navigator.clipboard.writeText(value).catch(() => setError('复制失败。'))}>{value}</button>)}</div>)}</div><p role="status" className="field-hint">对比度 {ratio.toFixed(2)} : 1 · 普通文字 AA {ratio >= 4.5 ? '通过' : '未通过'} · AAA {ratio >= 7 ? '通过' : '未通过'} · 大字 AA {ratio >= 3 ? '通过' : '未通过'}</p></>}
-        <p className="field-hint">支持 HEX／RGB／HSL 不透明颜色；点击转换值复制。</p>
+        <div className="tool-two-columns"><label className="utility-label">{t("文字颜色")}<input aria-label={t("文字颜色")} disabled={!ready} value={draft.text || '#ff6600'} onChange={e => draft.update(e.target.value || ' ')} /></label><label className="utility-label">{t("背景颜色")}<input aria-label={t("背景颜色")} disabled={!ready} value={secondary.text || '#ffffff'} onChange={e => secondary.update(e.target.value || ' ')} /></label></div>
+        {foreground && background && <><div className="color-preview" style={{ color: foreground.hex, background: background.hex }}>{t("DevPocket · 让调试更顺手")}</div><div className="tool-two-columns">{[foreground, background].map((color, i) => <div className="color-values mono" key={i}>{[color.hex, color.rgb, color.hsl].map(value => <button key={value} title={t("点击复制")} onClick={() => void navigator.clipboard.writeText(value).catch(() => setError('复制失败。'))}>{value}</button>)}</div>)}</div><p role="status" className="field-hint">{t("对比度")}{ratio.toFixed(2)} {t(": 1 · 普通文字 AA")}{ratio >= 4.5 ? t("通过") : t("未通过")} · AAA {ratio >= 7 ? t("通过") : t("未通过")} {t("· 大字 AA")}{ratio >= 3 ? t("通过") : t("未通过")}</p></>}
+        <p className="field-hint">{t("支持 HEX／RGB／HSL 不透明颜色；点击转换值复制。")}</p>
       </>}
       {kind === 'hash' && <>
-        <label className="utility-label">算法<select aria-label="哈希算法" value={algorithm} onChange={e => { setAlgorithm(e.target.value as typeof algorithm); invalidate(); }}><option>SHA-256</option><option>SHA-512</option></select></label>
-        {textField('哈希文本', draft.text, draft.update)}
-        <label className="utility-label">或选择本地文件（最多 20 MB）<input ref={fileInput} aria-label="哈希文件" type="file" onChange={e => { setFile(e.target.files?.[0]); invalidate(); }} /></label>
-        {file && <div className="compact-controls"><span className="field-hint">{file.name} · {file.size} 字节</span><button className="text-button" onClick={() => { setFile(undefined); if (fileInput.current) fileInput.current.value = ''; invalidate(); }}>使用文本</button></div>}
-        <button className="button primary" disabled={!ready || busy} onClick={() => void hash()}>{busy ? '计算中…' : '计算哈希'}</button>
-        {result && <pre className="tool-output mono" aria-label="哈希结果">{result}</pre>}
-        <p className="field-hint">文件仅在本地计算，不上传、不保存文件内容。</p>
+        <label className="utility-label">{t("算法")}<select aria-label={t("哈希算法")} value={algorithm} onChange={e => { setAlgorithm(e.target.value as typeof algorithm); invalidate(); }}><option>SHA-256</option><option>SHA-512</option></select></label>
+        {textField(t("哈希文本"), draft.text, draft.update)}
+        <label className="utility-label">{t("或选择本地文件（最多 20 MB）")}<input ref={fileInput} aria-label={t("哈希文件")} type="file" onChange={e => { setFile(e.target.files?.[0]); invalidate(); }} /></label>
+        {file && <div className="compact-controls"><span className="field-hint">{file.name} · {file.size} {t("字节")}</span><button className="text-button" onClick={() => { setFile(undefined); if (fileInput.current) fileInput.current.value = ''; invalidate(); }}>{t("使用文本")}</button></div>}
+        <button className="button primary" disabled={!ready || busy} onClick={() => void hash()}>{busy ? t("计算中…") : t("计算哈希")}</button>
+        {result && <pre className="tool-output mono" aria-label={t("哈希结果")}>{result}</pre>}
+        <p className="field-hint">{t("文件仅在本地计算，不上传、不保存文件内容。")}</p>
       </>}
-      {(error || colorError || draft.draftError || secondary.draftError || flags.draftError || replacement.draftError) && <p role="alert" className="quick-error">{error || colorError || draft.draftError || secondary.draftError || flags.draftError || replacement.draftError}</p>}
+      {(error || colorError || draft.draftError || secondary.draftError || flags.draftError || replacement.draftError) && <p role="alert" className="quick-error">{t(error || colorError || draft.draftError || secondary.draftError || flags.draftError || replacement.draftError)}</p>}
     </div>
-    {clearing && <ConfirmDelete title={`清空${names[kind]}`} confirmLabel="确认清空" onCancel={() => setClearing(false)} onConfirm={() => { draft.update(''); secondary.update(''); flags.update(''); replacement.update(''); invalidate(); setFile(undefined); setRegex(undefined); if (fileInput.current) fileInput.current.value = ''; setClearing(false); }}><p>确定清空当前工具的输入和结果吗？</p></ConfirmDelete>}
+    {clearing && <ConfirmDelete title={t("清空{0}", t(names[kind]))} confirmLabel={t("确认清空")} onCancel={() => setClearing(false)} onConfirm={() => { draft.update(''); secondary.update(''); flags.update(''); replacement.update(''); invalidate(); setFile(undefined); setRegex(undefined); if (fileInput.current) fileInput.current.value = ''; setClearing(false); }}><p>{t("确定清空当前工具的输入和结果吗？")}</p></ConfirmDelete>}
   </main>;
 }

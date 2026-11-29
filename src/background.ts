@@ -20,7 +20,7 @@ async function badge(state: AppState) {
   await Promise.all([
     chrome.action.setBadgeText({ text: count ? String(count) : '' }),
     chrome.action.setBadgeBackgroundColor({ color: '#BD3C00' }),
-    chrome.action.setTitle({ title: `DevPocket · ${count} 条网络规则已启用` }),
+    chrome.action.setTitle({ title: chrome.i18n.getMessage('activeRules', String(count)) || `DevPocket · ${count}` }),
   ]);
 }
 const restore = () => { storageReady.then(() => engine.restore()).then(badge).catch(error => console.error('Unable to restore header rules', error)); };

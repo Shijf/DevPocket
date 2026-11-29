@@ -392,3 +392,6 @@ h1 { font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
   body:not(.popup) .rule-card { padding: 10px 12px 0; }
   body:not(.popup) .nav-item { min-height: 44px; }
 }
+
+.language-picker { position: relative; display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); }
+.language-error { position: absolute; right: 0; top: 32px; z-index: 20; width: 240px; padding: 10px; border-radius: 6px; background: var(--surface); box-shadow: 0 2px 12px #33261a20; color: var(--danger); font-size: 12px; }

@@ -1,0 +1,16 @@
+{
+  "extensionName": {
+    "message": "DevPocket - Header Editor, JSON & API Mock"
+  },
+  "extensionDescription": {
+    "message": "Modify HTTP request headers, format and compare JSON, mock APIs, and redirect resources in a compact developer toolbox."
+  },
+  "activeRules": {
+    "message": "DevPocket · $COUNT$ network rules enabled",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}

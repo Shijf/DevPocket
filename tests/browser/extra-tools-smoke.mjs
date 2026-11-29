@@ -15,7 +15,7 @@ let snapshot = contents(cli('reload', '--tab-id', tab, '--timeout-ms', '15000'))
 function ref(role, label) { const line = snapshot.split('\n').find(line => line.includes(`${role} "${label}"`) && line.includes('[ref=')); assert.ok(line, `Missing ${role} ${label}\n${snapshot}`); return line.match(/\[ref=(\w+)\]/)[1]; }
 function action(command, role, label, ...args) { snapshot = contents(cli(command, '--tab-id', tab, '--ref', ref(role, label), ...args, '--timeout-ms', '15000')); }
 function check(text) { if (!snapshot.includes(text)) { cli('wait_for', '--tab-id', tab, '--text', text, '--timeout-ms', '15000'); snapshot = contents(cli('snapshot', '--tab-id', tab)); } assert.ok(snapshot.includes(text), `Missing ${text}`); }
-function tool(name) { action('click', 'button', '更多工具'); action('click', 'button', name); }
+function tool(name) { action('click', 'button', name); }
 function fill(label, value) { action('type', 'textbox', label, '--text', value, '--fill'); }
 function layout() {
   const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));

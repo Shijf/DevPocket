@@ -1,7 +1,7 @@
 {
   "name": "devpocket-extension",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -23,6 +23,7 @@
     "test:browser:editing": "node tests/browser/page-edit-smoke.mjs"
   },
   "dependencies": {
+    "lean-qr": "2.7.4",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -33,6 +34,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "jsqr": "1.4.0",
     "tsx": "^4.19.2",
     "typescript": "~5.7.2",
     "vite": "^6.0.5"

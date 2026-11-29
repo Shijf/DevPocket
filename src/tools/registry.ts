@@ -1,10 +1,11 @@
-import { ArrowLeftRight, Braces, Database, Link2, SlidersHorizontal, Clock, KeyRound, FlaskConical, Ban, Binary, Regex, GitCompareArrows, Palette, Hash, Send, Brush, ScanLine } from 'lucide-react';
+import { ArrowLeftRight, Braces, Database, Link2, SlidersHorizontal, Clock, KeyRound, FlaskConical, Ban, Binary, Regex, GitCompareArrows, Palette, Hash, Send, Brush, ScanLine, QrCode } from 'lucide-react';
 export const tools = [
   { id: 'headers', name: '请求头管理', subtitle: '为每一次请求，加点自定义', description: '按 URL 为请求添加、覆盖或删除 Header，让环境切换和接口联调更顺手。', icon: SlidersHorizontal, available: true, tag: '网络调试' },
   { id: 'proxy', name: '资源代理', subtitle: '将网站资源指向本地', description: '将 JS、CSS、图片、字体与接口请求重定向到本地服务或指定 URL。', icon: ArrowLeftRight, available: true, tag: '网络调试' },
   { id: 'json', name: 'JSON 工具', subtitle: '', description: '格式化、校验、可折叠节点与左右结构对比，保留大整数和重复键。', icon: Braces, available: true, tag: '数据处理' },
-  { id: 'storage', name: '站点存储', subtitle: '', description: '查看、编辑当前站点 Cookie、localStorage 和 sessionStorage。', icon: Database, available: true, tag: '网络调试' },
   { id: 'url', name: 'URL 工具', subtitle: '', description: '解析与编辑查询参数，支持百分号编码、解码和复制。', icon: Link2, available: true, tag: '效率工具' },
+  { id: 'qr', name: '二维码生成', subtitle: '', description: '将当前网址或文本生成二维码，本地预览并下载 PNG。', icon: QrCode, available: true, tag: '效率工具' },
+  { id: 'storage', name: '站点存储', subtitle: '', description: '查看、编辑当前站点 Cookie、localStorage 和 sessionStorage。', icon: Database, available: true, tag: '网络调试' },
   { id: 'timestamp', name: '时间戳', subtitle: '', description: '秒、毫秒与含时区日期互转，查看 UTC 和本地时间。', icon: Clock, available: true, tag: '效率工具' },
   { id: 'jwt', name: 'JWT 解码', subtitle: '', description: '本地展示可折叠 Header／Payload，提示过期时间；不验证签名。', icon: KeyRound, available: true, tag: '数据处理' },
   { id: 'mocks', name: '接口 Mock', subtitle: '', description: '为页面 fetch／异步 XHR 设置 JSON、状态码与延迟。', icon: FlaskConical, available: true, tag: '网络调试' },

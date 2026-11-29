@@ -1,3 +1,4 @@
+import { syncActiveEnvironment } from './environments';
 import { emptyState, type AppState } from './model';
 import { compileRules, validateState } from './rules';
 export const STORAGE_KEY = 'devpocket-tools-state';
@@ -30,7 +31,8 @@ export function createEngine(adapter: EngineAdapter) {
       validateState(next);
       const current = await adapter.read() ?? emptyState();
       if (next.revision !== current.revision) throw new Error('规则已在其他窗口更新，已加载最新配置，请重试。');
-      const saved = { ...next, revision: current.revision + 1 };
+      const saved = syncActiveEnvironment({ ...next, revision: current.revision + 1 });
+      validateState(saved);
       const oldRules = await apply(saved);
       try { await adapter.write(saved); }
       catch (error) {

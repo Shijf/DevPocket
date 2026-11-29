@@ -1,3 +1,4 @@
+import type { Environment } from './environments';
 import type { ProxyRule } from './proxy';
 import type { BlockRule, MockRule } from './networkDebug';
 export type HeaderOperation = 'set' | 'remove';
@@ -8,7 +9,7 @@ export interface HeaderRule {
   patterns: string[]; methods: string[]; scope: RequestScope;
   headers: HeaderEntry[]; updatedAt: number;
 }
-export interface AppState { version: 1; revision: number; enabled: boolean; rules: HeaderRule[]; proxies?: ProxyRule[]; proxyEnabled?: boolean; blocks?: BlockRule[]; blockEnabled?: boolean; mocks?: MockRule[]; mockEnabled?: boolean }
+export interface AppState { version: 1; revision: number; enabled: boolean; rules: HeaderRule[]; proxies?: ProxyRule[]; proxyEnabled?: boolean; blocks?: BlockRule[]; blockEnabled?: boolean; mocks?: MockRule[]; mockEnabled?: boolean; environments?: Environment[]; activeEnvironmentId?: string }
 export const emptyState = (): AppState => ({ version: 1, revision: 0, enabled: true, rules: [] });
 export const createHeader = (): HeaderEntry => ({ id: crypto.randomUUID(), name: '', value: '', operation: 'set' });
 export const createRule = (hostname?: string): HeaderRule => ({

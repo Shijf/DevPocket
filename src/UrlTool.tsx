@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { useMemo, useState } from 'react';
 import { Copy, Eraser, Plus, X } from 'lucide-react';
 import { ToolToolbar } from './components/ToolToolbar';
@@ -25,29 +26,29 @@ export function UrlTool() {
     catch { setError('复制失败，请选中文本后复制。'); }
   }
   return <main className={`quick-shell utility-shell ${deletion !== undefined ? 'confirm-open' : ''}`}>
-    <ToolToolbar summary="参数与编解码">
-      <button type="button" className="icon-button" aria-label="复制 URL" title="复制 URL" disabled={!loaded || !text} onClick={() => { void copy(); }}><Copy size={16} /></button>
-      <button type="button" className="icon-button" aria-label="清空 URL" title="清空 URL" disabled={!loaded || !text} onClick={() => setDeletion('clear')}><Eraser size={16} /></button>
+    <ToolToolbar summary={t("参数与编解码")}>
+      <button type="button" className="icon-button" aria-label={t("复制 URL")} title={t("复制 URL")} disabled={!loaded || !text} onClick={() => { void copy(); }}><Copy size={16} /></button>
+      <button type="button" className="icon-button" aria-label={t("清空 URL")} title={t("清空 URL")} disabled={!loaded || !text} onClick={() => setDeletion('clear')}><Eraser size={16} /></button>
     </ToolToolbar>
-    <div className="utility-body"><label className="utility-label" htmlFor="url-text">URL / 待编解码文本</label><textarea id="url-text" className="mono utility-text" rows={3} placeholder="https://example.com/path?env=dev" spellCheck={false} disabled={!loaded} maxLength={MAX_TOOL_TEXT} value={text} onChange={e => edit(e.target.value)} />
-      <div className="utility-codec"><button type="button" className="button ghost" disabled={!loaded || !text} onClick={() => transform(false)}>编码</button><button type="button" className="button ghost" disabled={!loaded || !text} onClick={() => transform(true)}>解码</button><span className="field-hint">encodeURIComponent</span></div>
-      {parsed.url && <><dl className="url-summary"><div><dt>域名</dt><dd className="mono">{parsed.url.host}</dd></div><div><dt>路径</dt><dd className="mono">{parsed.url.pathname}</dd></div>{parsed.url.hash && <div><dt>片段</dt><dd className="mono">{parsed.url.hash}</dd></div>}</dl>
-        <div className="utility-label">查询参数 <span className="optional">修改即更新 URL</span></div>
+    <div className="utility-body"><label className="utility-label" htmlFor="url-text">{t("URL / 待编解码文本")}</label><textarea id="url-text" className="mono utility-text" rows={3} placeholder="https://example.com/path?env=dev" spellCheck={false} disabled={!loaded} maxLength={MAX_TOOL_TEXT} value={text} onChange={e => edit(e.target.value)} />
+      <div className="utility-codec"><button type="button" className="button ghost" disabled={!loaded || !text} onClick={() => transform(false)}>{t("编码")}</button><button type="button" className="button ghost" disabled={!loaded || !text} onClick={() => transform(true)}>{t("解码")}</button><span className="field-hint">encodeURIComponent</span></div>
+      {parsed.url && <><dl className="url-summary"><div><dt>{t("域名")}</dt><dd className="mono">{parsed.url.host}</dd></div><div><dt>{t("路径")}</dt><dd className="mono">{parsed.url.pathname}</dd></div>{parsed.url.hash && <div><dt>{t("片段")}</dt><dd className="mono">{parsed.url.hash}</dd></div>}</dl>
+        <div className="utility-label">{t("查询参数")}<span className="optional">{t("修改即更新 URL")}</span></div>
         {entries.map((entry, index) => <div className="url-param-row" key={index}>
-          <input className="mono" aria-label={`参数 ${index + 1} Key`} value={entry.key} onChange={e => setParams(entries.map((p, i) => i === index ? { ...p, key: e.target.value } : p))} />
-          <input className="mono" aria-label={`参数 ${index + 1} Value`} value={entry.value} onChange={e => setParams(entries.map((p, i) => i === index ? { ...p, value: e.target.value } : p))} />
-          <button type="button" className="icon-button danger-hover" aria-label={`删除参数 ${index + 1}`} title="删除参数" onClick={() => setDeletion({ index, text })}><X size={14} /></button>
+          <input className="mono" aria-label={t("参数 {0} Key", index + 1)} value={entry.key} onChange={e => setParams(entries.map((p, i) => i === index ? { ...p, key: e.target.value } : p))} />
+          <input className="mono" aria-label={t("参数 {0} Value", index + 1)} value={entry.value} onChange={e => setParams(entries.map((p, i) => i === index ? { ...p, value: e.target.value } : p))} />
+          <button type="button" className="icon-button danger-hover" aria-label={t("删除参数 {0}", index + 1)} title={t("删除参数")} onClick={() => setDeletion({ index, text })}><X size={14} /></button>
         </div>)}
-        <button type="button" className="text-button utility-add" onClick={() => setParams([...entries, { key: '', value: '' }])}><Plus size={14} />添加参数</button>
+        <button type="button" className="text-button utility-add" onClick={() => setParams([...entries, { key: '', value: '' }])}><Plus size={14} />{t("添加参数")}</button>
       </>}
-      {!parsed.url && <p className="field-hint">{parsed.error || '粘贴完整 URL 自动解析，也可以直接输入文本编解码。'}</p>}
+      {!parsed.url && <p className="field-hint">{t(parsed.error || t("粘贴完整 URL 自动解析，也可以直接输入文本编解码。"))}</p>}
     </div>
-    <footer className="quick-footer"><span className="field-hint">草稿自动保留</span><span className="quick-save-state" role="status">{status}</span></footer>
-    {deletion !== undefined && <ConfirmDelete title={deletion === 'clear' ? '清空 URL' : '删除参数'} confirmLabel={deletion === 'clear' ? '确认清空' : '确认删除'} onCancel={() => setDeletion(undefined)} onConfirm={() => {
+    <footer className="quick-footer"><span className="field-hint">{t("草稿自动保留")}</span><span className="quick-save-state" role="status">{t(status)}</span></footer>
+    {deletion !== undefined && <ConfirmDelete title={deletion === 'clear' ? t("清空 URL") : t("删除参数")} confirmLabel={deletion === 'clear' ? t("确认清空") : t("确认删除")} onCancel={() => setDeletion(undefined)} onConfirm={() => {
       if (deletion === 'clear') { edit(''); setStatus('已清空'); }
       else if (deletion.text === text) setParams(entries.filter((_, index) => index !== deletion.index));
       setDeletion(undefined);
-    }}><p>{deletion === 'clear' ? '确定清空当前 URL / 文本吗？' : `确定删除参数「${entries[deletion.index]?.key || '未命名参数'}」吗？`}</p></ConfirmDelete>}
-    {(error || draftError) && <p className="quick-error" role="alert">{error || draftError}</p>}
+    }}><p>{deletion === 'clear' ? t("确定清空当前 URL / 文本吗？") : t("确定删除参数「{0}」吗？", entries[deletion.index]?.key || t('未命名参数'))}</p></ConfirmDelete>}
+    {(error || draftError) && <p className="quick-error" role="alert">{t(error || draftError)}</p>}
   </main>;
 }

@@ -1,0 +1,155 @@
+/* Gallery framing only. The real popup and every control keep their own styles. */
+html,
+body.store-gallery-page {
+  margin: 0;
+  background: #fffefd;
+}
+
+body.store-gallery-page,
+.store-gallery-page #root {
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+}
+
+#store-gallery-canvas {
+  position: relative;
+  isolation: isolate;
+  width: 1280px;
+  height: 800px;
+  background: #fffefd;
+  color: #282c34;
+}
+
+.store-gallery-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 40px 32px 40px 568px;
+  border-radius: 24px;
+  background: #fff1e3;
+}
+
+.store-gallery-brand {
+  position: absolute;
+  left: 72px;
+  top: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+
+.store-gallery-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: #fff;
+  background: #ed7b28;
+}
+
+.store-gallery-copy {
+  position: absolute;
+  left: 72px;
+  top: 400px;
+  width: 442px;
+  transform: translateY(-50%);
+}
+
+.store-gallery-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #a14f1c;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.store-gallery-eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 3px;
+  background: #ed7b28;
+}
+
+.store-gallery-copy h1 {
+  margin: 24px 0 20px;
+  color: #2d2a27;
+  font-size: 54px;
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -2px;
+  white-space: pre-line;
+}
+
+.store-gallery-copy:lang(zh-CN) h1 {
+  font-size: 50px;
+  line-height: 1.24;
+  letter-spacing: -1.4px;
+}
+
+.store-gallery-subline {
+  max-width: 410px;
+  color: #756b61;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.store-gallery-number {
+  position: absolute;
+  left: 72px;
+  bottom: 64px;
+  color: #8c7b6b;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+}
+
+.store-gallery-demo {
+  position: absolute;
+  top: 60px;
+  right: 64px;
+  color: #8b684b;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.store-gallery-stage {
+  position: absolute;
+  top: 76px;
+  left: 610px;
+  width: 598px;
+  height: 648px;
+  display: grid;
+  place-items: center;
+}
+
+.store-gallery-popup-frame {
+  width: 598px;
+  /* Replaced with the measured, scaled height after the real UI is ready. */
+  height: 391px;
+}
+
+.store-gallery-popup {
+  width: 520px;
+  transform: scale(var(--store-gallery-scale, 1.15));
+  transform-origin: top left;
+  border-radius: 10px;
+  background: #fff;
+  outline: 1px solid #eadaca;
+}
+
+#store-gallery-error:not([hidden]) {
+  position: fixed;
+  z-index: 100;
+  inset: auto 24px 24px;
+  padding: 16px;
+  color: #9b2929;
+  background: #fff;
+  border: 1px solid currentColor;
+  white-space: pre-wrap;
+}

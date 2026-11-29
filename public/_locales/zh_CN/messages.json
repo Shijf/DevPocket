@@ -1,0 +1,16 @@
+{
+  "extensionName": {
+    "message": "DevPocket - Header 修改、JSON 与 API Mock"
+  },
+  "extensionDescription": {
+    "message": "修改 HTTP 请求 Header，格式化与对比 JSON，Mock 接口响应，代理网页资源。在浏览器工具栏中完成前端联调，支持中英文切换。"
+  },
+  "activeRules": {
+    "message": "DevPocket · $COUNT$ 条网络规则已启用",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}

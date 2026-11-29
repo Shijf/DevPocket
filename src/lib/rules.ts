@@ -1,3 +1,4 @@
+import { captureEnvironment, DEFAULT_ENVIRONMENT, MAX_ENVIRONMENTS } from './environments';
 import { proxyRedirect, validateProxies } from './proxy';
 import { validateNetworkRows } from './networkDebug';
 import type { AppState, HeaderRule } from './model';
@@ -53,6 +54,21 @@ export function validateState(value: unknown): asserts value is AppState {
   for (const key of ['blockEnabled', 'mockEnabled'] as const) if (state[key] !== undefined && typeof state[key] !== 'boolean') throw new Error('网络工具开关无效。');
   if (state.blocks !== undefined) validateNetworkRows(state.blocks, 'blocks');
   if (state.mocks !== undefined) validateNetworkRows(state.mocks, 'mocks');
+  if (state.environments !== undefined) {
+    if (!Array.isArray(state.environments) || !state.environments.length || state.environments.length > MAX_ENVIRONMENTS) throw new Error('环境套装格式无效或超过 20 个。');
+    const environmentIds = new Set<string>(), names = new Set<string>();
+    for (const environment of state.environments) {
+      if (!environment || typeof environment.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(environment.id) || environmentIds.has(environment.id)
+        || typeof environment.name !== 'string' || !environment.name.trim() || environment.name.length > 40 || names.has(environment.name.trim().toLowerCase())
+        || !environment.config || typeof environment.config !== 'object') throw new Error('环境套装名称、标识或内容无效。');
+      environmentIds.add(environment.id); names.add(environment.name.trim().toLowerCase());
+      // Explicit fields only: never recursively accept nested environments or unrelated modules.
+      validateState({ version: 1, revision: 0, enabled: environment.config.enabled, rules: environment.config.rules,
+        proxies: environment.config.proxies, proxyEnabled: environment.config.proxyEnabled, mocks: environment.config.mocks, mockEnabled: environment.config.mockEnabled });
+    }
+    if (!environmentIds.has(DEFAULT_ENVIRONMENT) || typeof state.activeEnvironmentId !== 'string' || !environmentIds.has(state.activeEnvironmentId)) throw new Error('当前环境或默认配置不存在。');
+    if (JSON.stringify(state.environments.map(item => ({ ...item, config: captureEnvironment(item.config) }))).length > 2_000_000) throw new Error('环境套装内容过大，请减少配置或 Mock 正文。');
+  } else if (state.activeEnvironmentId !== undefined) throw new Error('当前环境或默认配置不存在。');
   const ids = new Set<string>();
   for (const rule of state.rules) {
     if (!rule || typeof rule.id !== 'string' || !rule.id || ids.has(rule.id) || typeof rule.enabled !== 'boolean'

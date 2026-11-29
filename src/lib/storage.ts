@@ -1,9 +1,11 @@
+import { environmentId, syncActiveEnvironment } from './environments';
 import { demoState, type AppState, type HeaderRule } from './model';
 import { STORAGE_KEY } from './engine';
 import { validateState } from './rules';
 export const isExtension = typeof chrome !== 'undefined' && Boolean(chrome.runtime?.id) && location.protocol === 'chrome-extension:';
 const PREVIEW_KEY = 'devpocket-tools-preview-v1';
 const DRAFT_KEY = 'devpocket-tools-editor-draft';
+const PREVIEW_EVENT = 'devpocket-state-change';
 
 async function message(type: string, state?: AppState): Promise<AppState> {
   const response = await chrome.runtime.sendMessage({ type, state }) as { ok: boolean; state: AppState; error: string };
@@ -23,8 +25,10 @@ export async function saveState(state: AppState): Promise<AppState> {
   validateState(state);
   const current = await readState();
   if (current.revision !== state.revision) throw new Error('配置已在其他窗口更新，请重试。');
-  const saved = { ...state, revision: state.revision + 1 };
+  const saved = syncActiveEnvironment({ ...state, revision: state.revision + 1 });
+  validateState(saved);
   localStorage.setItem(PREVIEW_KEY, JSON.stringify(saved));
+  window.dispatchEvent(new Event(PREVIEW_EVENT));
   return saved;
 }
 export function subscribeState(callback: () => void): () => void {
@@ -35,7 +39,8 @@ export function subscribeState(callback: () => void): () => void {
   }
   const listener = (event: StorageEvent) => { if (event.key === PREVIEW_KEY) callback(); };
   window.addEventListener('storage', listener);
-  return () => window.removeEventListener('storage', listener);
+  window.addEventListener(PREVIEW_EVENT, callback);
+  return () => { window.removeEventListener('storage', listener); window.removeEventListener(PREVIEW_EVENT, callback); };
 }
 export async function currentSite(): Promise<string | undefined> {
   if (!isExtension) return undefined;
@@ -55,10 +60,11 @@ export async function writeDraft(rule?: HeaderRule) {
 
 // Serialize popup tool saves and merge each edit with the newest committed state.
 let moduleQueue: Promise<unknown> = Promise.resolve();
-export function saveModule(update: (current: AppState) => AppState): Promise<AppState> {
+export function saveModule(update: (current: AppState) => AppState, expectedEnvironment?: string): Promise<AppState> {
   const job = moduleQueue.then(async () => {
     for (let attempt = 0; ; attempt++) {
       const current = await readState();
+      if (expectedEnvironment !== undefined && environmentId(current) !== expectedEnvironment) throw new Error('环境已在其他窗口切换，原环境草稿已保留，请重新打开。');
       try { return await saveState(update(current)); }
       catch (error) {
         if (attempt || !/其他窗口/.test((error as Error).message)) throw error;

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "DevPocket · 开发工具箱",
-  "version": "0.1.0",
-  "description": "把前端调试装进口袋。17 款实用工具，一键修改请求头、代理资源、Mock 接口、对比 JSON、调试页面，让灵感到验证更近一步。",
+  "name": "__MSG_extensionName__",
+  "version": "0.1.2",
+  "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "111",
   "permissions": [
     "storage",
@@ -13,10 +13,34 @@
     "http://*/*",
     "https://*/*"
   ],
-  "optional_permissions": ["cookies", "scripting"],
+  "optional_permissions": [
+    "cookies",
+    "scripting"
+  ],
   "content_scripts": [
-    { "matches": ["http://*/*", "https://*/*"], "js": ["mock-main.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
-    { "matches": ["http://*/*", "https://*/*"], "js": ["mock-bridge.js"], "run_at": "document_start", "all_frames": true }
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "mock-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "mock-bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
   ],
   "action": {
     "default_title": "DevPocket",
@@ -39,5 +63,6 @@
   "options_page": "index.html",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
-  }
+  },
+  "default_locale": "en"
 }

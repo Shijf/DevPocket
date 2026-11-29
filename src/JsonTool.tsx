@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { ChevronsDownUp, ChevronsUpDown, Copy, Eraser, ListOrdered, Minimize2 } from 'lucide-react';
 import { ToolToolbar } from './components/ToolToolbar';
@@ -50,37 +51,37 @@ export function JsonTool() {
   }
   function changeMode(next: Mode) { setMode(next); setActive('left'); setError(''); setStatus(''); }
   return <main className={`quick-shell utility-shell ${clearing ? 'confirm-open' : ''}`}>
-    <ToolToolbar summary={mode === 'compare' ? `操作${active === 'left' ? '左' : '右'}侧` : '格式化与校验'}>
-      {mode !== 'text' && <><button type="button" className={`icon-button ${lineNumbers ? 'selected' : ''}`} title="显示行号" aria-label="显示行号" aria-pressed={lineNumbers} onClick={() => setLineNumbers(value => !value)}><ListOrdered size={16} /></button><button type="button" className="icon-button" title="展开全部节点" aria-label="展开全部节点" disabled={!tree} onClick={() => { setExpansion('all'); setFolds({}); }}><ChevronsUpDown size={16} /></button><button type="button" className="icon-button" title="折叠全部节点" aria-label="折叠全部节点" disabled={!tree} onClick={() => { setExpansion('none'); setFolds({}); }}><ChevronsDownUp size={16} /></button></>}
-      <button type="button" className="icon-button" title="压缩 JSON" aria-label="压缩 JSON" disabled={!draft.loaded || !draft.text} onClick={() => transform(true)}><Minimize2 size={16} /></button>
-      <button type="button" className="icon-button" title="复制 JSON" aria-label="复制 JSON" disabled={!draft.loaded || !draft.text} onClick={() => { void copy(); }}><Copy size={16} /></button>
-      <button type="button" className="icon-button" title="清空 JSON" aria-label="清空 JSON" disabled={!draft.loaded || !draft.text} onClick={() => setClearing(active)}><Eraser size={16} /></button>
+    <ToolToolbar summary={mode === 'compare' ? t("操作{0}侧", active === 'left' ? t('左') : t('右')) : t("格式化与校验")}>
+      {mode !== 'text' && <><button type="button" className={`icon-button ${lineNumbers ? 'selected' : ''}`} title={t("显示行号")} aria-label={t("显示行号")} aria-pressed={lineNumbers} onClick={() => setLineNumbers(value => !value)}><ListOrdered size={16} /></button><button type="button" className="icon-button" title={t("展开全部节点")} aria-label={t("展开全部节点")} disabled={!tree} onClick={() => { setExpansion('all'); setFolds({}); }}><ChevronsUpDown size={16} /></button><button type="button" className="icon-button" title={t("折叠全部节点")} aria-label={t("折叠全部节点")} disabled={!tree} onClick={() => { setExpansion('none'); setFolds({}); }}><ChevronsDownUp size={16} /></button></>}
+      <button type="button" className="icon-button" title={t("压缩 JSON")} aria-label={t("压缩 JSON")} disabled={!draft.loaded || !draft.text} onClick={() => transform(true)}><Minimize2 size={16} /></button>
+      <button type="button" className="icon-button" title={t("复制 JSON")} aria-label={t("复制 JSON")} disabled={!draft.loaded || !draft.text} onClick={() => { void copy(); }}><Copy size={16} /></button>
+      <button type="button" className="icon-button" title={t("清空 JSON")} aria-label={t("清空 JSON")} disabled={!draft.loaded || !draft.text} onClick={() => setClearing(active)}><Eraser size={16} /></button>
     </ToolToolbar>
     <div className="utility-body json-tool-body">
-      <div className="json-view-tabs" aria-label="JSON 视图">{([['text', '文本'], ['tree', '节点'], ['compare', '对比']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={mode === value} className={mode === value ? 'selected' : ''} onClick={() => changeMode(value)}>{label}</button>)}</div>
+      <div className="json-view-tabs" aria-label={t("JSON 视图")}>{([['text', t("文本")], ['tree', t("节点")], ['compare', t("对比")]] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={mode === value} className={mode === value ? 'selected' : ''} onClick={() => changeMode(value)}>{label}</button>)}</div>
       <div className={mode === 'tree' ? 'json-parse-layout' : 'json-mode-content'}>
       <div className={mode === 'compare' ? 'json-sources json-sources-split' : 'json-sources'}>
         {(['left', ...(mode === 'compare' ? ['right'] : [])] as ('left' | 'right')[]).map(side => {
           const source = side === 'left' ? left : right;
           const sourceError = side === 'left' ? parsedLeft.error : parsedRight.error;
           return <div className="json-source" key={side}>
-            {mode === 'compare' ? <button type="button" className={`json-side-label ${active === side ? 'selected' : ''}`} aria-pressed={active === side} onClick={() => setActive(side)}>{side === 'left' ? '左侧' : '右侧'}</button> : <label className="utility-label" htmlFor="json-text">JSON 内容</label>}
-            <textarea id={side === 'left' ? 'json-text' : 'json-right-text'} aria-label={side === 'left' ? 'JSON 内容' : '右侧 JSON 内容'} className="mono utility-text" rows={mode === 'text' ? 12 : 3} placeholder={'{\n  "message": "hello"\n}'} spellCheck={false} disabled={!source.loaded} maxLength={MAX_TOOL_TEXT} value={source.text} onFocus={() => setActive(side)} onChange={e => edit(side, e.target.value)} />
-            {sourceError && <p className="json-parse-error" role="alert">{sourceError}</p>}
+            {mode === 'compare' ? <button type="button" className={`json-side-label ${active === side ? 'selected' : ''}`} aria-pressed={active === side} onClick={() => setActive(side)}>{side === 'left' ? t("左侧") : t("右侧")}</button> : <label className="utility-label" htmlFor="json-text">{t("JSON 内容")}</label>}
+            <textarea id={side === 'left' ? 'json-text' : 'json-right-text'} aria-label={side === 'left' ? t("JSON 内容") : t("右侧 JSON 内容")} className="mono utility-text" rows={mode === 'text' ? 12 : 3} placeholder={'{\n  "message": "hello"\n}'} spellCheck={false} disabled={!source.loaded} maxLength={MAX_TOOL_TEXT} value={source.text} onFocus={() => setActive(side)} onChange={e => edit(side, e.target.value)} />
+            {sourceError && <p className="json-parse-error" role="alert">{t(sourceError)}</p>}
           </div>;
         })}
       </div>
-      {mode === 'tree' && <div className="json-parsed-output"><span className="utility-label">解析结果</span><div className="json-tree-scroll">{visible ? <JsonTreeView rows={visible.rows} side="left" comparing={false} toggle={toggle} lineNumbers={lineNumbers} /> : <p className="json-tree-placeholder">{parsedLeft.error ? '请修正左侧 JSON 后查看解析结果。' : '粘贴左侧 JSON，即时查看可折叠节点。'}</p>}</div></div>}
+      {mode === 'tree' && <div className="json-parsed-output"><span className="utility-label">{t("解析结果")}</span><div className="json-tree-scroll">{visible ? <JsonTreeView rows={visible.rows} side="left" comparing={false} toggle={toggle} lineNumbers={lineNumbers} /> : <p className="json-tree-placeholder">{parsedLeft.error ? t("请修正左侧 JSON 后查看解析结果。") : t("粘贴左侧 JSON，即时查看可折叠节点。")}</p>}</div></div>}
       {mode === 'compare' && <>
-        {tree && counts && <p className="json-diff-summary" role="status">{updating ? '正在更新对比…' : counts.added + counts.removed + counts.modified === 0 ? '两侧 JSON 一致' : `新增 ${counts.added} · 删除 ${counts.removed} · 修改 ${counts.modified}`}</p>}
-        {visible ? <div className="json-tree-scroll json-tree-split"><JsonTreeView rows={visible.rows} side="left" comparing toggle={toggle} lineNumbers={lineNumbers} /><JsonTreeView rows={visible.rows} side="right" comparing toggle={toggle} lineNumbers={lineNumbers} /></div> : !parsedLeft.error && !parsedRight.error && <p className="field-hint">分别粘贴两份 JSON，自动对比字段；两侧节点同步折叠。</p>}
+        {tree && counts && <p className="json-diff-summary" role="status">{updating ? t("正在更新对比…") : counts.added + counts.removed + counts.modified === 0 ? t("两侧 JSON 一致") : t("新增 {0} · 删除 {1} · 修改 {2}", counts.added, counts.removed, counts.modified)}</p>}
+        {visible ? <div className="json-tree-scroll json-tree-split"><JsonTreeView rows={visible.rows} side="left" comparing toggle={toggle} lineNumbers={lineNumbers} /><JsonTreeView rows={visible.rows} side="right" comparing toggle={toggle} lineNumbers={lineNumbers} /></div> : !parsedLeft.error && !parsedRight.error && <p className="field-hint">{t("分别粘贴两份 JSON，自动对比字段；两侧节点同步折叠。")}</p>}
       </>}
-      {visible?.clipped && <p className="field-hint">当前显示前 1000 行，可折叠无关分支，或切换文本模式查看全部。</p>}
-      <p className="field-hint">{mode === 'text' ? '粘贴接口数据即可校验，保留大整数原值。草稿自动保留。' : mode === 'compare' ? '点击左侧或右侧选择格式化、复制、清空的对象；橙色标记修改，＋新增，−删除。' : '左侧编辑，右侧即时解析。点击箭头折叠对象或数组，草稿自动保留。'}</p>
+      {visible?.clipped && <p className="field-hint">{t("当前显示前 1000 行，可折叠无关分支，或切换文本模式查看全部。")}</p>}
+      <p className="field-hint">{mode === 'text' ? t("粘贴接口数据即可校验，保留大整数原值。草稿自动保留。") : mode === 'compare' ? t("点击左侧或右侧选择格式化、复制、清空的对象；橙色标记修改，＋新增，−删除。") : t("左侧编辑，右侧即时解析。点击箭头折叠对象或数组，草稿自动保留。")}</p>
       </div>
     </div>
-    <footer className="quick-footer"><button type="button" className="button primary" disabled={!draft.loaded || !draft.text.trim()} onClick={() => transform(false)}>格式化 / 校验</button><span className="quick-save-state" role="status">{status}</span></footer>
-    {clearing && <ConfirmDelete title="清空 JSON" confirmLabel="确认清空" onCancel={() => setClearing(undefined)} onConfirm={() => { (clearing === 'left' ? left : right).update(''); setError(''); setStatus('已清空'); setClearing(undefined); }}><p>确定清空{mode === 'compare' ? clearing === 'left' ? '左侧' : '右侧' : '当前'} JSON 内容吗？</p></ConfirmDelete>}
-    {(error || left.draftError || right.draftError) && <p className="quick-error" role="alert">{error || left.draftError || right.draftError}</p>}
+    <footer className="quick-footer"><button type="button" className="button primary" disabled={!draft.loaded || !draft.text.trim()} onClick={() => transform(false)}>{t("格式化 / 校验")}</button><span className="quick-save-state" role="status">{t(status)}</span></footer>
+    {clearing && <ConfirmDelete title={t("清空 JSON")} confirmLabel={t("确认清空")} onCancel={() => setClearing(undefined)} onConfirm={() => { (clearing === 'left' ? left : right).update(''); setError(''); setStatus('已清空'); setClearing(undefined); }}><p>{t("确定清空")}{mode === 'compare' ? clearing === 'left' ? t("左侧") : t("右侧") : t("当前")} {t("JSON 内容吗？")}</p></ConfirmDelete>}
+    {(error || left.draftError || right.draftError) && <p className="quick-error" role="alert">{t(error || left.draftError || right.draftError)}</p>}
   </main>;
 }

@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const { version } = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
+for (const file of ['package.json', 'public/manifest.json']) {
+  if (JSON.parse(readFileSync(file, 'utf8')).version !== version) throw new Error(`Version mismatch: ${file} and dist/manifest.json`);
+}
 const output = `artifacts/devpocket-${version}.zip`;
 mkdirSync('artifacts', { recursive: true });
 execFileSync('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--keepParent', 'dist', output]);

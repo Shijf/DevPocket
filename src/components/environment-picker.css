@@ -1,0 +1,19 @@
+.environment-control[hidden] { display: none; }
+.environment-bar { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px; background: #faf8f5; color: #756b60; font-size: 11px; }
+.environment-bar .icon-button { margin-left: auto; width: 25px; height: 25px; }
+.environment-body { padding: 12px 16px 16px; display: grid; gap: 12px; }
+.environment-body .field-hint { margin: 0; line-height: 1.6; }
+.environment-list { max-height: 230px; overflow-y: auto; }
+.environment-row { display: flex; align-items: center; min-height: 43px; gap: 4px; padding: 0 6px; }
+.environment-row:nth-child(even) { background: #faf9f7; }
+.environment-row.is-active { background: #fff2e5; color: #96501c; }
+.environment-choice { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 6px 2px; color: inherit; }
+.environment-choice:disabled { opacity: 1; }
+.environment-name { display: block; font-size: 12px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.environment-counts { display: block; font-size: 10px; color: #756b60; margin-top: 2px; }
+.environment-form-label { display: block; font-size: 12px; margin-bottom: 5px; }
+.environment-form { display: flex; align-items: center; gap: 8px; }
+.environment-form input { flex: 1; width: 0; min-width: 0; }
+.environment-form .button { white-space: nowrap; font-size: 11px; padding-inline: 10px; }
+.environment-body .quick-error { margin: 0; }
+.environment-bar .dropdown-trigger { max-width: 250px; font-weight: 500; }

@@ -4,6 +4,7 @@ import { createEngine, type EngineAdapter } from '../src/lib/engine';
 import { createRule, emptyState, type AppState } from '../src/lib/model';
 import { compileRules } from '../src/lib/rules';
 import { createBlock, createMock } from '../src/lib/networkDebug';
+import { copyQuickRow, rowsFromState, stateFromRows } from '../src/lib/quick';
 
 function fixture() {
   let stored: AppState = emptyState();
@@ -61,4 +62,22 @@ test('block and Mock commits share revision checks and rollback without changing
   const before = f.active(); f.flags.writeFails = true;
   await assert.rejects(f.engine.save({ ...saved, blockEnabled: false, mockEnabled: false }), /storage failed/);
   assert.deepEqual(f.active(), before); assert.deepEqual(f.stored().mocks, saved.mocks); assert.deepEqual(f.stored().rules, f.next.rules);
+});
+
+test('copying a lane switches DNR atomically and a failed save restores the previous active lane', async () => {
+  const f = fixture(); const first = await f.engine.save(f.next);
+  const rows = rowsFromState(first);
+  const copied = copyQuickRow(rows, rows[0].id, 'hello-random');
+  const next = stateFromRows(first, copied.rows);
+  const before = f.active();
+  f.flags.writeFails = true;
+  await assert.rejects(f.engine.save(next), /storage failed/);
+  assert.deepEqual(f.active(), before); assert.deepEqual(f.stored(), first);
+  f.flags.writeFails = false;
+  const saved = await f.engine.save(next);
+  assert.deepEqual(saved.rules.map(rule => rule.enabled), [false, true]);
+  assert.equal(f.active().length, 1);
+  assert.equal(f.active()[0].action.requestHeaders?.[0].value, 'hello-random');
+  assert.throws(() => stateFromRows(saved, copied.rows.map(row => row.id === copied.copy.id ? { ...row, patterns: ['unfinished'] } : row)), /URL/);
+  assert.equal(f.active()[0].action.requestHeaders?.[0].value, 'hello-random');
 });
