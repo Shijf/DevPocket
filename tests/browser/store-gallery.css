@@ -135,8 +135,8 @@ body.store-gallery-page,
 }
 
 .store-gallery-popup {
-  width: 520px;
-  transform: scale(var(--store-gallery-scale, 1.15));
+  width: 600px;
+  transform: scale(var(--store-gallery-scale, 0.9966667));
   transform-origin: top left;
   border-radius: 10px;
   background: #fff;

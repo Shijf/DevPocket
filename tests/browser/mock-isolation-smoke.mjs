@@ -19,7 +19,7 @@ function tool(name) { action('click', 'button', name); }
 function fill(label, value) { action('type', 'textbox', label, '--text', value, '--fill'); }
 function layout() {
   const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));
-  assert.match(raw, /"shellWidth":\s*520/); assert.match(raw, /"overflow":\[\]/);
+  assert.match(raw, /"shellWidth":\s*600/); assert.match(raw, /"overflow":\[\]/);
   const data = JSON.parse(raw.match(/value: (\{.*\})/)[1]); assert.ok(data.popupHeight <= 580); console.log(raw.trim());
 }
 action('click', 'button', '接口 Mock');

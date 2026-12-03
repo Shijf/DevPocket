@@ -41,6 +41,12 @@ function Controls() {
       check(!document.querySelector('.language-picker select') && !!document.querySelector('.language-picker .dropdown-trigger.icon-only'), 'language selector shows only its icon');
       const rows = document.querySelectorAll('.header-fields .quick-row');
       check(rows.length > 0 && rows[0].getBoundingClientRect().height <= 34, 'compact rows stay at 32px');
+      const growingValue = select<HTMLTextAreaElement>('[aria-label="Header 2 Value"]');
+      const originalSecond = growingValue.value;
+      growingValue.focus(); fill('[aria-label="Header 2 Value"]', 'growing-value-'.repeat(20)); await pause();
+      check(growingValue.closest('.header-value-wrap')?.classList.contains('is-expanded'), 'typing beyond one line automatically expands the focused value');
+      fill('[aria-label="Header 2 Value"]', originalSecond);
+      growingValue.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await pause(); await flushPendingWrites();
       click('[aria-label="View full Header 1 Key"]'); await pause();
       check(document.activeElement?.id === 'header-full-name', 'expanded key receives focus');
       const longKey = `x-${'integration-long-key-'.repeat(9)}`;
@@ -61,7 +67,32 @@ function Controls() {
       click('dialog [aria-label="Close"]'); await pause();
       check(select<HTMLInputElement>('[aria-label="Header 1 Key"]').value === longKey, 'full editor synchronizes inline inputs');
       check(select('.header-input-wrap').classList.contains('has-overflow'), 'overflow keeps the expand icon visible');
+      const inline = select<HTMLTextAreaElement>('[aria-label="Header 1 Value"]');
+      check(inline.closest('.header-value-wrap')?.classList.contains('has-overflow'), 'long value has display-only head/tail truncation');
+      check(select('.header-value-preview').textContent === longValue, 'head/tail preview retains source characters');
+      inline.focus(); await pause();
+      check(inline.closest('.header-value-wrap')?.classList.contains('is-expanded') && inline.clientHeight <= 68, 'focus expands inline, capped at three visible lines');
+      check(inline.scrollWidth <= inline.clientWidth + 1, 'inline value wraps without horizontal scrolling');
+      const clipboardWrite = navigator.clipboard.writeText;
+      let copied = '';
+      navigator.clipboard.writeText = async value => { copied = value; };
+      try { click('[aria-label="Copy Header 1 Value"]'); await pause(); }
+      finally { navigator.clipboard.writeText = clipboardWrite; }
+      check(copied === longValue, 'copy uses the entire raw value, not the shortened preview');
+      const changedValue = longValue + '-suffix';
+      fill('[aria-label="Header 1 Value"]', changedValue); await pause(); await flushPendingWrites();
+      check(rowsFromState(await readState())[0].value === changedValue, 'inline long value edits autosave in full');
+      fill('[aria-label="Header 1 Value"]', 'invalid\nvalue'); await pause(); await flushPendingWrites();
+      check(rowsFromState(await readState())[0].value === changedValue, 'invalid inline multiline draft keeps the last valid value active');
+      fill('[aria-label="Header 1 Value"]', changedValue); await pause(); await flushPendingWrites();
+      inline.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await pause();
+      check(!inline.closest('.header-value-wrap')?.classList.contains('is-expanded'), 'Escape collapses inline value without discarding edits');
+      fill('[aria-label="Header 1 Value"]', longValue); await pause(); await flushPendingWrites();
       click('[aria-label="Toggle Header 1"]'); await pause(); await flushPendingWrites();
+      check(inline.readOnly && !inline.disabled, 'disabled row allows selection but not edits');
+      inline.focus(); await pause();
+      check(inline.closest('.header-value-wrap')?.classList.contains('is-expanded'), 'disabled long value still expands for reading');
+
       click('[aria-label="View full Header 1 Value"]'); await pause();
       check(select<HTMLTextAreaElement>('#header-full-name').readOnly && select<HTMLTextAreaElement>('#header-full-value').readOnly, 'disabled row remains fully readable and selectable');
       click('dialog [aria-label="Close"]'); await pause();
@@ -76,7 +107,9 @@ function Controls() {
         const body = [...document.querySelectorAll<HTMLElement>('.popup-content > div')].find(node => !node.hidden && node.querySelector('main'));
         const text = body?.innerText ?? '';
         if (button.dataset.toolId !== 'json') check(!/[\u3400-\u9fff]/.test(text), `English visible UI: ${button.dataset.toolId}`);
-        check(select('.popup-tools').getBoundingClientRect().width === 520, `520px layout: ${button.dataset.toolId}`);
+        check(select('.popup-tools').getBoundingClientRect().width === 600, `600px layout: ${button.dataset.toolId}`);
+        const clipped = [...(body?.querySelectorAll<HTMLElement>('.quick-row, .tool-toolbar, .utility-body, .json-parse-layout, .json-sources-split, .json-tree-split, .network-debug-row, .storage-row, .compact-controls') ?? [])].filter(node => node.getBoundingClientRect().width > 0 && node.scrollWidth > node.clientWidth + 2);
+        check(!clipped.length, `No content overflow: ${button.dataset.toolId}`);
       }
       await setLanguage('zh-CN'); await flushPendingWrites();
       await initializeLanguage();

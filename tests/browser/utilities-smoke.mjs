@@ -75,7 +75,7 @@ writeFileSync(indexPath, catalog.split('\n').filter(row => !row.includes('devpoc
 for (const tool of ['JSON', 'URL']) {
   action('click', 'button', tool);
   const layout = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));
-  assert.match(layout, /"shellWidth":\s*520/); assert.match(layout, /"overflow":\[\]/);
+  assert.match(layout, /"shellWidth":\s*600/); assert.match(layout, /"overflow":\[\]/);
   console.log(tool, layout.trim());
   const shot = cli('screenshot', '--tab-id', tab), path = shot.match(/path:\s*([^\n]+\.png)/)?.[1];
   mkdirSync('docs/screenshots', { recursive: true }); if (path) copyFileSync(path, resolve(`docs/screenshots/${tool.toLowerCase()}-popup.png`));
@@ -83,8 +83,8 @@ for (const tool of ['JSON', 'URL']) {
 action('click', 'button', 'JSON'); action('click', 'button', '对比');
 const compareLayout = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));
 const compareMeasured = JSON.parse(compareLayout.match(/value: (\{.*\})/)[1]);
-assert.equal(compareMeasured.shellWidth, 520); assert.ok(compareMeasured.popupHeight <= 580); assert.deepEqual(compareMeasured.overflow, []);
+assert.equal(compareMeasured.shellWidth, 600); assert.ok(compareMeasured.popupHeight <= 580); assert.deepEqual(compareMeasured.overflow, []);
 console.log('Compare', compareLayout.trim());
 action('click', 'button', '请求头'); check('Header 1 开关');
 action('click', 'button', '资源代理'); check('来源 URL');
-console.log('Utilities UI passed: JSON errors/format/minify/large IDs, URL duplicate params/edit/add/delete, codec errors, independent drafts, reload, tool switching, 520px and no overflow.');
+console.log('Utilities UI passed: JSON errors/format/minify/large IDs, URL duplicate params/edit/add/delete, codec errors, independent drafts, reload, tool switching, 600px and no overflow.');

@@ -186,18 +186,18 @@ async function prepare() {
   await pause(200); // Allow existing 120ms production transitions to settle.
   await flushPendingWrites();
 
-  // Scale the entire unmodified 520px UI, fitting its natural height into the
+  // Scale the entire unmodified 600px UI, fitting its natural height into the
   // frame. Nothing inside the popup is hidden, restyled, or replaced for capture.
   const popup = select('.store-gallery-popup');
   const frame = select('.store-gallery-popup-frame');
-  const scale = Math.min(1.15, 648 / popup.offsetHeight);
-  frame.style.width = `${520 * scale}px`;
+  const scale = Math.min(598 / 600, 648 / popup.offsetHeight);
+  frame.style.width = `${600 * scale}px`;
   frame.style.height = `${popup.offsetHeight * scale}px`;
   popup.style.setProperty('--store-gallery-scale', String(scale));
   await nextFrame(); await nextFrame();
   const canvasBounds = select('#store-gallery-canvas').getBoundingClientRect();
   const popupBounds = popup.getBoundingClientRect();
-  if (canvasBounds.width !== 1280 || canvasBounds.height !== 800 || popup.offsetWidth !== 520
+  if (canvasBounds.width !== 1280 || canvasBounds.height !== 800 || popup.offsetWidth !== 600
       || popupBounds.left < canvasBounds.left || popupBounds.right > canvasBounds.right
       || popupBounds.top < canvasBounds.top || popupBounds.bottom > canvasBounds.bottom) {
     throw new Error('Gallery canvas or popup does not fit');

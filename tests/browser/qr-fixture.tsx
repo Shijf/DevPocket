@@ -73,7 +73,7 @@ function Controls() {
       await until(() => !select<HTMLTextAreaElement>('#qr-text').disabled);
       check(select<HTMLTextAreaElement>('#qr-text').value === '' && !png() && button('下载 PNG').disabled, 'starts empty without a downloadable QR');
       check(writes === 0 && siteCalls === 0, 'mount does not write a draft or guess the current URL');
-      check(select('.qr-shell').getBoundingClientRect().width === 520, 'compact 520px tool width');
+      check(select('.qr-shell').getBoundingClientRect().width === 600, 'compact 600px tool width');
       const text = 'https://例子.测试/路径?q=你好😀&a=1&a=2#片段';
       fill(text);
       const encoded = await decodedPng();
@@ -127,7 +127,7 @@ function Controls() {
       check(rejected && document.querySelector('[role="alert"]')?.textContent?.includes('草稿'), 'draft failure is visible and rejects the close barrier');
       failWrites = false; fill('saved again'); await flushPendingWrites(); await decodedPng();
       check(memory.get(key) === 'saved again', 'editing retries a failed draft write');
-      check(select('.qr-shell').scrollWidth <= 520 && document.body.scrollWidth <= 520 && document.documentElement.scrollWidth <= Math.max(520, window.innerWidth), 'no horizontal overflow');
+      check(select('.qr-shell').scrollWidth <= 600 && document.body.scrollWidth <= 600 && document.documentElement.scrollWidth <= Math.max(600, window.innerWidth), 'no horizontal overflow');
 
       siteReader = () => new Promise(resolve => { finishSite = resolve; });
       click('使用当前网站 URL'); await flushPendingWrites(); const beforeClose = writes;

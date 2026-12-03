@@ -19,7 +19,7 @@ function action(command, label, ...args) {
 function inspect() {
   const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'more-tools-inspect.js'));
   const value = JSON.parse(raw.match(/value: (\{.*\})/)[1]);
-  assert.equal(value.popupWidth, 520); assert.ok(value.popupHeight <= 760); assert.deepEqual(value.overflow, []); assert.equal(value.order.length, 18); return value;
+  assert.equal(value.popupWidth, 600); assert.ok(value.popupHeight <= 760); assert.deepEqual(value.overflow, []); assert.equal(value.order.length, 18); return value;
 }
 const baseline = inspect().order;
 assert.ok(!snapshot.includes('button "更多工具"'));

@@ -15,7 +15,7 @@ function action(command, role, label, ...args) { snapshot = contents(cli(command
 function check(text) { if (!snapshot.includes(text)) { cli('wait_for', '--tab-id', tab, '--text', text, '--timeout-ms', '15000'); snapshot = contents(cli('snapshot', '--tab-id', tab)); } assert.ok(snapshot.includes(text), `Missing ${text}\n${snapshot}`); }
 function tool(name) { action('click', 'button', name); }
 function fill(label, value) { action('type', 'textbox', label, '--text', value, '--fill'); }
-function layout() { const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js')); assert.match(raw, /"shellWidth":\s*520/); assert.match(raw, /"overflow":\[\]/); const data = JSON.parse(raw.match(/value: (\{.*\})/)[1]); assert.ok(data.popupHeight <= 580); }
+function layout() { const raw = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js')); assert.match(raw, /"shellWidth":\s*600/); assert.match(raw, /"overflow":\[\]/); const data = JSON.parse(raw.match(/value: (\{.*\})/)[1]); assert.ok(data.popupHeight <= 580); }
 function clickSummary(label) { const line = snapshot.split('\n').find(line => line.includes(`"${label}"`) && line.includes('[ref=') && !line.includes('textbox')); assert.ok(line, snapshot); snapshot = contents(cli('click', '--tab-id', tab, '--ref', line.match(/\[ref=(\w+)\]/)[1], '--timeout-ms', '15000')); }
 const pagesOnly = process.argv.includes('--pages-only');
 if (!pagesOnly) {

@@ -1,4 +1,4 @@
-.qr-shell { display: flex; flex-direction: column; width: var(--quick-popup-width, 520px); max-width: 100%; min-height: calc(var(--quick-popup-min-height, 340px) - var(--quick-popup-top-height, 92px)); background: var(--surface, #fff); }
+.qr-shell { display: flex; flex-direction: column; width: var(--quick-popup-width, 600px); max-width: 100%; min-height: calc(var(--quick-popup-min-height, 340px) - var(--quick-popup-top-height, 92px)); background: var(--surface, #fff); }
 .qr-shell .qr-body { gap: 6px; min-width: 0; }
 .qr-shell .qr-text { min-height: 72px; max-height: 160px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .qr-input-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }

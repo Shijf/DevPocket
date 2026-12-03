@@ -784,5 +784,8 @@
   "下载 PNG": "Download PNG",
   "PNG 下载失败，请重试。": "PNG download failed. Try again.",
   "仅在本地生成；草稿自动保留。": "Generated locally. Drafts are saved automatically.",
-  "确定清空二维码内容和预览吗？": "Clear the QR content and preview?"
+  "确定清空二维码内容和预览吗？": "Clear the QR content and preview?",
+  "收起 {0}": "Collapse {0}",
+  "展开 {0}": "Expand {0}",
+  "复制 {0}": "Copy {0}"
 }

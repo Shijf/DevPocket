@@ -98,7 +98,7 @@ function config(id: string): EnvironmentConfig {
   assert(value, `Missing saved environment ${id}`);
   return value;
 }
-const headerInput = () => labelled<HTMLInputElement>('Header 1 Value');
+const headerInput = () => labelled<HTMLTextAreaElement>('Header 1 Value');
 const headerKey = () => labelled<HTMLInputElement>('Header 1 Key');
 const envTrigger = () => select<HTMLButtonElement>('#environment-picker[role="combobox"]');
 const languageTrigger = () => select<HTMLButtonElement>('.language-picker [role="combobox"]');
@@ -165,7 +165,7 @@ function checkEditors(expected: EnvironmentConfig) {
   equal(labelled<HTMLInputElement>(t('代理 {0} 目标', 1)).value, expected.proxies![0].target, 'Proxy editor restored its target');
   equal(labelled<HTMLInputElement>(`${t('接口 Mock')} 1 URL`).value, expected.mocks![0].source, 'Mock editor restored its URL');
   equal([labelled(t('Header {0} 开关', 1)), labelled(t('代理 {0} 开关', 1)), labelled(t('{0} {1} 开关', t('接口 Mock'), 1))].map(node => node.getAttribute('aria-checked')), [expected.rules[0].enabled, expected.proxies![0].enabled, expected.mocks![0].enabled].map(String), 'All three row switches must match their snapshots');
-  equal(headerInput().disabled, !expected.enabled || !expected.rules[0].enabled, 'Header editability follows row and master state');
+  equal(headerInput().readOnly, !expected.enabled || !expected.rules[0].enabled, 'Header editability follows row and master state');
   equal(labelled<HTMLInputElement>(t('代理 {0} 目标', 1)).disabled, expected.proxyEnabled === false || !expected.proxies![0].enabled, 'Proxy editability follows row and master state');
   equal(labelled<HTMLInputElement>(`${t('接口 Mock')} 1 URL`).disabled, expected.mockEnabled === false || !expected.mocks![0].enabled, 'Mock editability follows row and master state');
 }
@@ -216,9 +216,9 @@ function Controls() {
     let globalBlocks: Pick<AppState, 'blocks' | 'blockEnabled'>;
     try {
       await mount(true);
-      await step('Clean mount: default first five tools, 520px layout, no writes', async () => {
+      await step('Clean mount: default first five tools, 600px layout, no writes', async () => {
         equal([...document.querySelectorAll<HTMLButtonElement>('#root [data-tool-id]')].slice(0, 5).map(node => node.dataset.toolId), ['headers', 'proxy', 'json', 'url', 'qr'], 'Latest default navigation order');
-        equal(select('#root .popup-tools').getBoundingClientRect().width, 520, 'Popup width');
+        equal(select('#root .popup-tools').getBoundingClientRect().width, 600, 'Popup width');
         equal(headerInput().value, 'default-seed', 'Deterministic Header seed');
         equal(environmentId(await readState()), DEFAULT_ENVIRONMENT, 'Legacy seed starts in implicit default');
         equal(writes.length, 0, 'Mount must not rewrite configuration or drafts');

@@ -95,7 +95,7 @@ check('dialog "Header 详细设置"');
 check('匹配 URL'); check('请求类型');
 action('click', 'button', '关闭');
 const popup = cli('evaluate', '--tab-id', tab, '--expression-file', resolve(publicDir, 'devpocket-tools-inspect-layout.js'));
-assert.match(popup, /shellWidth:\s*520|"shellWidth":\s*520/);
+assert.match(popup, /shellWidth:\s*600|"shellWidth":\s*600/);
 assert.doesNotMatch(popup, /"shellHeight":580/);
 assert.match(popup, /"overflow":\[\]/);
 console.log('Popup layout:', popup.trim());
